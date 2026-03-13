@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>館山ジビエセンター 業務管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1a14;
+    --surface: #162019;
+    --surface2: #1e2d22;
+    --surface3: #253329;
+    --accent: #6db87a;
+    --accent2: #a8d5b5;
+    --accent3: #3d7a4a;
+    --warn: #e07b3a;
+    --danger: #c0392b;
+    --text: #d4e8d9;
+    --text2: #7fa88a;
+    --text3: #4d6655;
+    --border: #2a3e2f;
+    --font: 'Noto Sans JP', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; font-size: 14px; }
+
+  /* ===== LOGIN SCREEN ===== */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    padding: 20px;
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 440px;
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .login-logo-mark {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    display: block;
+  }
+  .login-logo-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 6px;
+    display: block;
+  }
+  .login-section-title {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .staff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .staff-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .staff-btn:hover { border-color: var(--accent3); background: var(--surface3); color: var(--accent2); }
+  .login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 20px;
+    color: var(--text3);
+    font-size: 11px;
+  }
+  .login-divider::before, .login-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .admin-login-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .admin-login-row input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 10px 12px;
+    outline: none;
+    letter-spacing: 0.2em;
+    transition: border-color .2s;
+  }
+  .admin-login-row input:focus { border-color: var(--accent3); }
+  .login-error { font-size: 12px; color: var(--danger); margin-top: 8px; min-height: 18px; }
+
+  /* ===== APP SHELL ===== */
+  #app-shell { display: none; }
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 54px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo { font-size: 11px; letter-spacing: 0.2em; color: var(--accent); font-weight: 700; }
+  .header-title { font-size: 14px; font-weight: 500; }
+  .header-user {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .user-badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .user-badge.admin { background: #2a1e0a; color: var(--warn); border: 1px solid #4a3010; }
+  .user-badge.staff { background: #0f2518; color: var(--accent); border: 1px solid var(--border); }
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text3);
+    font-family: var(--font);
+    font-size: 11px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .logout-btn:hover { color: var(--text); border-color: var(--text3); }
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 20px;
+    gap: 2px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-tab.hidden { display: none; }
+  .main { padding: 20px; max-width: 1100px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  /* ===== FORMS ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 11px; color: var(--text2); letter-spacing: 0.05em; }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent3); }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  select option { background: var(--surface2); }
+
+  /* ===== WORK TASKS CHECKBOXES ===== */
+  .task-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .task-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text2);
+    transition: all .15s;
+    user-select: none;
+  }
+  .task-chip input { display: none; }
+  .task-chip.selected {
+    background: #1a3d22;
+    border-color: var(--accent3);
+    color: var(--accent2);
+  }
+  .task-chip:hover { border-color: var(--accent3); }
+  .other-task-input {
+    width: 100%;
+    margin-top: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+    display: none;
+  }
+  .other-task-input.show { display: block; }
+  .other-task-input:focus { border-color: var(--accent3); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 8px 18px;
+    border-radius: 4px;
+    border: none;
+    font-family: var(--font);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+    font-weight: 500;
+  }
+  .btn-primary { background: var(--accent3); color: #fff; }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-danger {
+    background: transparent; color: var(--danger);
+    border: 1px solid var(--danger); font-size: 11px; padding: 4px 8px;
+  }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-sm {
+    padding: 4px 10px; font-size: 11px;
+    background: var(--surface3); color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-sm:hover { color: var(--text); }
+  .btn-pdf {
+    background: #1a2a3a; color: #7ab8d4;
+    border: 1px solid #2a4a5a; font-size: 12px; padding: 6px 14px;
+  }
+  .btn-pdf:hover { background: #243545; }
+  .btn-warn { background: var(--warn); color: #fff; font-size: 11px; padding: 4px 10px; }
+
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface2); color: var(--text2);
+    font-size: 11px; letter-spacing: 0.05em;
+    padding: 8px 12px; text-align: left;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* ===== BADGE ===== */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+  .badge-green { background: #1a3d22; color: var(--accent); }
+  .badge-warn { background: #3d2010; color: var(--warn); }
+  .badge-red { background: #3d1010; color: #e05555; }
+
+  /* ===== STATS ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 14px 16px;
+  }
+  .stat-label { font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--accent); margin: 4px 0 2px; }
+  .stat-sub { font-size: 11px; color: var(--text2); }
+
+  /* ===== SECTION ROW ===== */
+  .section-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px; gap: 8px; flex-wrap: wrap;
+  }
+  .section-title { font-size: 13px; font-weight: 700; color: var(--text2); letter-spacing: 0.05em; }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar { height: 4px; background: var(--surface3); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width .3s; }
+  .progress-fill.warn { background: var(--warn); }
+  .progress-fill.danger { background: var(--danger); }
+  .stock-ok { color: var(--accent); }
+  .stock-low { color: var(--warn); }
+  .stock-out { color: #e05555; }
+
+  /* ===== MODAL ===== */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.75); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px;
+    width: 90%; max-width: 500px;
+  }
+  .modal-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--accent); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+  /* ===== FILTER ROW ===== */
+  .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .filter-row input, .filter-row select {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 4px; color: var(--text); font-family: var(--font);
+    font-size: 12px; padding: 5px 8px; outline: none;
+  }
+
+  /* ===== SALARY CARD (per person) ===== */
+  .salary-person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .salary-person-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .salary-person-name { font-size: 16px; font-weight: 700; }
+  .salary-total { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .salary-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .salary-item {
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: 8px 12px;
+  }
+  .salary-item-label { font-size: 10px; color: var(--text3); letter-spacing: 0.05em; }
+  .salary-item-val { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  /* ===== PDF PRINT STYLES ===== */
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    #login-screen, #app-shell { display: block !important; }
+    .header, .nav, .no-print { display: none !important; }
+    .main { padding: 0 !important; max-width: none !important; }
+    .print-area { display: block !important; }
+    .page { display: block !important; }
+    * { color: #000 !important; background: #fff !important; border-color: #ccc !important; }
+    .print-salary { page-break-inside: avoid; }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .main { padding: 12px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .nav-tab { padding: 10px 12px; font-size: 12px; }
+    .staff-grid { grid-template-columns: 1fr 1fr; }
+    .login-box { padding: 28px 20px; }
+  }
+
+  /* ===== COPY PREV CHECK ===== */
+  .copy-prev-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    transition: border-color .2s;
+  }
+  .copy-prev-label:hover { border-color: var(--accent3); }
+  .copy-prev-label input[type=checkbox] {
+    width: 15px; height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .copy-prev-text { font-size: 12px; color: var(--text2); }
+  .copy-prev-label:has(input:checked) {
+    border-color: var(--accent3);
+    background: #1a3d22;
+  }
+  .copy-prev-label:has(input:checked) .copy-prev-text { color: var(--accent2); }
+
+  /* ===== COPY PREV CHECK ===== */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn .25s ease; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ============================
+     LOGIN SCREEN
+============================= -->
+<div id="login-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="text-align:center;color:var(--text2)">
+    <div style="font-size:13px;letter-spacing:.1em;margin-bottom:14px">読み込み中...</div>
+    <div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px"></div>
+    <div id="loading-msg" style="font-size:11px;color:var(--text3)">サーバーに接続中...</div>
+  </div>
+
+    <div class="login-divider">管理者ログイン</div>
+    <div class="admin-login-row">
+  </div>
+</div>
+
+<div id="app-shell">
+
+  <div class="header">
+    <span class="header-logo">TGC</span>
+    <span class="header-title">館山ジビエセンター 業務管理</span>
+    <div class="header-user">
+      <span class="user-badge" id="user-badge"></span>
+      <span style="font-size:12px;color:var(--text3)" id="header-date"></span>
+      <button class="logout-btn" onclick="logout()">ログアウト</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-tab active" id="tab-diary" onclick="showPage('diary')">📋 日報入力</div>
+    <div class="nav-tab" id="tab-salary" onclick="showPage('salary')">💴 給与計算</div>
+    <div class="nav-tab" id="tab-supply" onclick="showPage('supply')">📦 消耗品管理</div>
+    <div class="nav-tab" id="tab-settings" onclick="showPage('settings')">⚙️ 設定</div>
+  </nav>
+
+  <div class="main">
+
+    <!-- ========== 日報 ========== -->
+    <div id="page-diary" class="page active">
+      <div class="card">
+        <div class="card-title">日報入力</div>
+
+        <!-- 直前の記録をコピー -->
+        <div style="margin-bottom:14px">
+          <label class="copy-prev-label" id="copy-prev-wrap">
+            <input type="checkbox" id="copy-prev-check" onchange="toggleCopyPrev(this)">
+            <span class="copy-prev-text">直前の記録と同一（時刻・作業場所・作業内容をコピー）</span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>日付</label>
+            <input type="date" id="d-date" onchange="onDateChange()">
+          </div>
+          <div class="form-group" id="d-staff-wrap">
+            <label>スタッフ</label>
+            <select id="d-staff" onchange="onStaffChange()"></select>
+          </div>
+          <div class="form-group">
+            <label>出勤時刻</label>
+            <input type="time" id="d-in">
+          </div>
+          <div class="form-group">
+            <label>退勤時刻</label>
+            <input type="time" id="d-out">
+          </div>
+          <div class="form-group">
+            <label>休憩（分）</label>
+            <input type="number" id="d-break" value="0" min="0" max="120">
+          </div>
+          <div class="form-group">
+            <label>作業場所</label>
+            <select id="d-spot" onchange="onSpotChange()">
+              <option value="">— 選択してください —</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- km表示 -->
+        <div id="km-display" style="margin-top:8px;display:none">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:4px">走行距離・交通費</div>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <span id="km-val" style="font-size:18px;font-weight:700;color:var(--accent)"></span>
+            <span id="km-rate-badge" style="font-size:12px;color:var(--text2)"></span>
+            <span id="km-travel-val" style="font-size:15px;font-weight:700;color:var(--text)"></span>
+          </div>
+        </div>
+        <div id="km-manual-wrap" style="margin-top:8px;display:none">
+          <div class="form-group" style="max-width:200px">
+            <label>走行距離 (km)　<span style="color:var(--text3);font-weight:400">手動入力</span></label>
+            <input type="number" id="d-km" value="0" min="0" step="0.1" oninput="onKmManual()">
+          </div>
+        </div>
+
+        <!-- 実費入力（高速・公共交通） -->
+        <div style="margin-top:10px">
+          <label class="copy-prev-label" id="extra-cost-toggle-wrap" style="margin-bottom:8px">
+            <input type="checkbox" id="extra-cost-check" onchange="toggleExtraCost(this)">
+            <span class="copy-prev-text">高速・公共交通など実費がある</span>
+          </label>
+          <div id="extra-cost-wrap" style="display:none;margin-top:8px">
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;max-width:500px">
+              <div class="form-group">
+                <label>種別</label>
+                <select id="d-extra-type">
+                  <option value="高速代">高速代</option>
+                  <option value="電車・バス">電車・バス</option>
+                  <option value="タクシー">タクシー</option>
+                  <option value="その他実費">その他実費</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>金額（円）</label>
+                <input type="number" id="d-extra-amount" value="0" min="0" step="10" oninput="onExtraAmountChange()">
+              </div>
+            </div>
+            <div id="extra-cost-display" style="margin-top:6px;font-size:13px;color:var(--warn);display:none">
+              ＋実費 <strong id="extra-cost-val"></strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 作業内容 チップ選択 -->
+        <div style="margin-top:14px">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:6px;letter-spacing:0.05em">作業内容（複数選択可）</div>
+          <div class="task-grid" id="task-chips"></div>
+          <input type="text" class="other-task-input" id="other-task-text" placeholder="その他の内容を入力">
+        </div>
+
+        <div style="margin-top:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="addDiary()">+ 日報を保存</button>
+          <span id="d-msg" style="font-size:12px; color:var(--accent)"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-row">
+          <span class="section-title">日報一覧</span>
+          <div class="filter-row" style="margin-bottom:0">
+            <select id="f-staff" onchange="renderDiaryTable()">
+              <option value="">全スタッフ</option>
+            </select>
+            <input type="month" id="f-month" onchange="renderDiaryTable()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日付</th><th>スタッフ</th><th>出勤</th><th>退勤</th>
+                <th>実働(h)</th><th>作業場所</th><th>走行(km)</th><th>実費</th><th>作業内容</th><th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="diary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 給与 ========== -->
+    <div id="page-salary" class="page">
+      <div class="card no-print">
+        <div class="section-row">
+          <span class="card-title" style="margin-bottom:0">給与計算</span>
+          <div class="filter-row" style="margin-bottom:0">
+            <input type="month" id="s-month">
+            <button class="btn btn-sm" onclick="reloadAllDiary()">🔄 最新データ取得</button>
+            <button class="btn btn-primary" onclick="calcSalary()">計算する</button>
+          </div>
+        </div>
+        <div id="sync-msg" style="font-size:11px;color:var(--text3);min-height:16px;margin-top:2px"></div>
+      </div>
+      <div id="salary-results"></div>
+    </div>
+
+    <!-- ========== 消耗品 ========== -->
+    <div id="page-supply" class="page">
+      <div class="card">
+        <div class="card-title">消耗品 在庫登録・更新</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>品名</label>
+            <input type="text" id="sp-name" placeholder="例：手袋（Mサイズ）">
+          </div>
+          <div class="form-group">
+            <label>カテゴリ</label>
+            <select id="sp-cat">
+              <option>衛生用品</option><option>工具・刃物</option>
+              <option>包装資材</option><option>清掃用品</option>
+              <option>冷却材</option><option>その他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>現在の在庫数</label>
+            <input type="number" id="sp-stock" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>発注基準（この数以下で警告）</label>
+            <input type="number" id="sp-min" value="5" min="0">
+          </div>
+          <div class="form-group">
+            <label>単位</label>
+            <input type="text" id="sp-unit" placeholder="箱、個、ロール…">
+          </div>
+          <div class="form-group">
+            <label>備考・発注先</label>
+            <input type="text" id="sp-note" placeholder="例：楽天、Amazon">
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="addSupply()">+ 追加 / 更新</button>
+          <span id="sp-msg" style="font-size:12px; color:var(--accent)"></span>
+        </div>
+      </div>
+
+      <div id="order-alert"></div>
+
+      <div class="card">
+        <div class="section-row">
+          <span class="section-title">消耗品一覧</span>
+          <div class="filter-row" style="margin-bottom:0">
+            <select id="sp-filter-cat" onchange="renderSupply()">
+              <option value="">全カテゴリ</option>
+              <option>衛生用品</option><option>工具・刃物</option>
+              <option>包装資材</option><option>清掃用品</option>
+              <option>冷却材</option><option>その他</option>
+            </select>
+            <select id="sp-filter-status" onchange="renderSupply()">
+              <option value="">全ステータス</option>
+              <option value="low">要発注</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>品名</th><th>カテゴリ</th><th>在庫</th><th>単位</th>
+                <th>状態</th><th>備考</th><th>在庫更新</th><th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="supply-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 設定 ========== -->
+    <div id="page-settings" class="page">
+      <div class="card">
+        <div class="card-title">スタッフ管理</div>
+        <div class="form-grid" style="grid-template-columns: 60px 1fr 100px 130px auto; align-items:end">
+          <div class="form-group">
+            <label>No.</label>
+            <input type="number" id="st-no" placeholder="番号" min="1">
+          </div>
+          <div class="form-group">
+            <label>名前</label>
+            <input type="text" id="st-name" placeholder="氏名">
+          </div>
+          <div class="form-group">
+            <label>時給（円）</label>
+            <input type="number" id="st-wage" value="1220" min="900">
+          </div>
+          <div class="form-group">
+            <label>発信手当（月額）</label>
+            <input type="number" id="st-sns" value="0" min="0" placeholder="SNS担当のみ">
+          </div>
+          <div>
+            <button class="btn btn-primary" onclick="addStaff()">追加</button>
+          </div>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:var(--text3)">
+          ※ 交通費単価：〜2026年3月 ¥17/km　／　2026年4月〜 ¥20/km　／　時給：4月〜 +¥50/h 自動加算
+        </div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>No.</th><th>名前</th><th>時給</th><th>発信手当</th><th></th></tr></thead>
+            <tbody id="staff-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">管理者PINの変更</div>
+        <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap">
+          <div class="form-group">
+            <label>新しいPIN（4〜8桁）</label>
+            <input type="password" id="new-pin" placeholder="数字のみ" maxlength="8" style="width:160px">
+          </div>
+          <div class="form-group">
+            <label>確認</label>
+            <input type="password" id="new-pin-confirm" placeholder="再入力" maxlength="8" style="width:160px">
+          </div>
+          <button class="btn btn-primary" onclick="changePin()" style="margin-bottom:1px">変更</button>
+        </div>
+        <div id="pin-msg" style="font-size:12px;margin-top:8px;min-height:18px"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- Modal: 在庫数更新 -->
+<div class="modal-bg" id="stock-modal">
+  <div class="modal">
+    <div class="modal-title">在庫数を更新</div>
+    <input type="hidden" id="modal-sp-idx">
+    <div class="form-group">
+      <label>新しい在庫数</label>
+      <input type="number" id="modal-stock-val" min="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="updateStock()">更新</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+//  CONSTANTS
+// =============================================
+const TASKS = [
+  '解体','精肉','スライス','ミンチ','ペットフード作成',
+  '清掃','産廃処理','内臓処理','骨処理','在庫管理',
+  '発送作業','惣菜作成','その他'
+];
+const DEFAULT_PIN = '1234';
+
+// 交通費単価：2026年4月以降20円/km、それ以前17円/km
+const KM_RATE_CHANGE_DATE = '2026-04-01';
+function getKmRate(dateStr) {
+  return (dateStr || getToday()) >= KM_RATE_CHANGE_DATE ? 20 : 17;
+}
+
+// 時給：2026年4月以降は基本時給+50円
+const WAGE_UP_DATE = '2026-04-01';
+function getWage(sd, dateStr) {
+  const d = dateStr || getToday();
+  return sd.wage + (d >= WAGE_UP_DATE ? 50 : 0);
+}
+
+// 各スタッフの作業場所別往復km
+const KM_SPOTS = {
+  '白石秀一':   { '①TGC': 29,  '②アワコネ': 16,  '③産廃': 112 },
+  '大和田薫':   { '①TGC': 13,                    '③産廃': 150 },
+  '渡邉恵':     { '①TGC': 57,  '②アワコネ': 42,  '③資材購入': 14 },
+  '相川武士':   { '①TGC': 42 },
+  '長谷川真理': { '①TGC': 56,  '②アワコネ': 50 },
+  '川路真紀':   {},
+  '佐藤泰夫':   {},
+  '大橋直人':   { '①TGC': 90,                    '③産廃': 116 },
+  '鏡沙織':     {},
+  '名取佑二郎': { '①TGC': 44 },
+};
+
+// =============================================
+//  STATE
+// =============================================
+let state = {
+  staff: [
+    { no: 1,  name: '白石秀一',   wage: 1270, snsAllowance: 0 },
+    { no: 3,  name: '大和田薫',   wage: 1270, snsAllowance: 0 },
+    { no: 4,  name: '渡邉恵',     wage: 1225, snsAllowance: 0 },
+    { no: 6,  name: '相川武士',   wage: 1220, snsAllowance: 0 },
+    { no: 7,  name: '長谷川真理', wage: 1220, snsAllowance: 2500 },
+    { no: 8,  name: '川路真紀',   wage: 1220, snsAllowance: 0 },
+    { no: 9,  name: '佐藤泰夫',   wage: 1220, snsAllowance: 0 },
+    { no: 11, name: '大橋直人',   wage: 1220, snsAllowance: 0 },
+    { no: 12, name: '鏡沙織',     wage: 1270, snsAllowance: 0 },
+    { no: 13, name: '名取佑二郎', wage: 1140, snsAllowance: 0 },
+  ],
+  diary: [],
+  supply: [
+    { name: '使い捨て手袋（M）', cat: '衛生用品', stock: 8, min: 5, unit: '箱', note: '' },
+    { name: '使い捨て手袋（L）', cat: '衛生用品', stock: 3, min: 5, unit: '箱', note: '' },
+    { name: '解体ナイフ',       cat: '工具・刃物', stock: 6, min: 2, unit: '本', note: '' },
+    { name: 'まな板',           cat: '工具・刃物', stock: 4, min: 2, unit: '枚', note: '' },
+    { name: 'トレー（大）',     cat: '包装資材',   stock: 120, min: 50, unit: '枚', note: '' },
+    { name: 'ラップ',           cat: '包装資材',   stock: 3, min: 3, unit: 'ロール', note: '' },
+    { name: '消毒液',           cat: '衛生用品',   stock: 2, min: 2, unit: '本', note: '' },
+    { name: '保冷剤',           cat: '冷却材',     stock: 30, min: 20, unit: '個', note: '' },
+  ],
+  adminPin: DEFAULT_PIN
+};
+
+let currentUser = null; // { name: string, isAdmin: boolean }
+
+// =============================================
+//  STORAGE  (Google Sheets via GAS API)
+// =============================================
+// ★デプロイ後にここのURLを書き換えてください★
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzSc1EHAbSqdUqhE0Hvey7GXp1MDGoEWemIWAgYcicicheLtoaxZCm8N4qAev0xZ5gh/exec';
+
+async function gasGet(params) {
+  const url = GAS_URL + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('GAS GET failed: ' + res.status);
+  return res.json();
+}
+async function gasPost(body) {
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error('GAS POST failed: ' + res.status);
+  return res.json();
+}
+
+// 日報1件を保存（スプレッドシートにappend）
+async function saveDiaryRecord(record) {
+  return gasPost({ action: 'addDiary', record });
+}
+
+// 管理者データ（staff/supply/config）を保存
+async function saveAdmin() {
+  await Promise.all([
+    gasPost({ action: 'saveStaff',  staff:  state.staff }),
+    gasPost({ action: 'saveSupply', supply: state.supply }),
+    gasPost({ action: 'saveConfig', config: { adminPin: state.adminPin } }),
+  ]);
+}
+
+// 汎用 save: record を渡すと diary 1件追加、渡さないと admin データ保存
+async function save(staffNameOrNull, record) {
+  if (record) return saveDiaryRecord(record);
+  await saveAdmin();
+}
+
+// 初回ロード
+async function load() {
+  if (GAS_URL === 'YOUR_GAS_URL_HERE') {
+    // GAS未設定：デフォルトデータのまま起動
+    return;
+  }
+  try {
+    showLoadingMsg('サーバーからデータを取得中...');
+    const [sr, cr, supRes, dr] = await Promise.all([
+      gasGet({ action: 'getStaff' }),
+      gasGet({ action: 'getConfig' }),
+      gasGet({ action: 'getSupply' }),
+      gasGet({ action: 'getDiary' }),
+    ]);
+    if (sr.ok  && sr.staff?.length)     state.staff    = sr.staff;
+    if (cr.ok  && cr.config?.adminPin)  state.adminPin = cr.config.adminPin;
+    if (supRes.ok && supRes.supply?.length) state.supply = supRes.supply;
+    if (dr.ok) state.diary = dr.records.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  } catch(e) {
+    console.error('load error', e);
+    showLoadingMsg('⚠ サーバー接続エラー。デフォルトデータで起動します。');
+    await new Promise(r => setTimeout(r, 1500));
+  }
+}
+
+function showLoadingMsg(msg) {
+  const el = document.getElementById('loading-msg');
+  if (el) el.textContent = msg;
+}
+
+// 最新日報をサーバーから再取得
+async function reloadAllDiary() {
+  const msgEl = document.getElementById('sync-msg');
+  if (msgEl) { msgEl.textContent = '🔄 読み込み中...'; msgEl.style.color = 'var(--text2)'; }
+  try {
+    const r = await gasGet({ action: 'getDiary' });
+    if (r.ok) {
+      state.diary = r.records.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      renderDiaryTable();
+      if (msgEl) {
+        msgEl.textContent = `✓ 取得完了 — ${r.records.length}件 (${new Date().toLocaleTimeString('ja-JP')})`;
+        msgEl.style.color = 'var(--accent)';
+        setTimeout(()=>{ if(msgEl) msgEl.textContent=''; }, 5000);
+      }
+    }
+  } catch(e) {
+    if (msgEl) { msgEl.textContent = '⚠ 取得エラー'; msgEl.style.color = 'var(--warn)'; }
+  }
+}
+
+// =============================================
+//  UTILS
+// =============================================
+function fmt(n) {
+  return Number(n).toLocaleString('ja-JP');
+}
+
+function calcHours(inT, outT, breakMin) {
+  if (!inT || !outT) return 0;
+  const [ih, im] = inT.split(':').map(Number);
+  const [oh, om] = outT.split(':').map(Number);
+  let mins = (oh * 60 + om) - (ih * 60 + im) - (breakMin || 0);
+  if (mins < 0) mins += 24 * 60;
+  return Math.max(0, Math.round(mins * 100 / 60) / 100);
+}
+
+function getToday() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// =============================================
+//  LOGIN / AUTH
+// =============================================
+function staffLogin(name) {
+  currentUser = { name, isAdmin: false };
+  enterApp();
+}
+
+function adminLogin() {
+  const pin = document.getElementById('admin-pin').value;
+  if (pin === state.adminPin) {
+    currentUser = { name: '管理者', isAdmin: true };
+    enterApp();
+  } else {
+    document.getElementById('login-error').textContent = 'PINが正しくありません';
+    document.getElementById('admin-pin').value = '';
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('app-shell').style.display = 'none';
+  buildLoginScreen();
+}
+
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+  const badge = document.getElementById('user-badge');
+  if (currentUser.isAdmin) { badge.textContent = '👑 管理者'; badge.className = 'user-badge admin'; }
+  else { badge.textContent = '👤 ' + currentUser.name; badge.className = 'user-badge staff'; }
+  document.getElementById('header-date').textContent = getToday().replace(/-/g, '/');
+  ['tab-salary','tab-settings'].forEach(id =>
+    document.getElementById(id).classList.toggle('hidden', !currentUser.isAdmin));
+  showPage('diary');
+  setupDiaryForm();
+  renderDiaryTable();
+  renderSupply();
+  if (currentUser.isAdmin) renderStaffTable();
+}
+
+// =============================================
+//  PAGE NAV
+// =============================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+
+  if (name === 'salary') {
+    populateSalaryMonth();
+  }
+}
+
+// =============================================
+//  TASK CHIPS
+// =============================================
+function buildTaskChips() {
+  const grid = document.getElementById('task-chips');
+  grid.innerHTML = TASKS.map(t => `
+    <label class="task-chip" id="chip-${t}" onclick="toggleChip(this, '${t}')">
+      ${t}
+    </label>
+  `).join('');
+}
+
+function toggleChip(el, task) {
+  el.classList.toggle('selected');
+  // Show/hide other input
+  const otherInput = document.getElementById('other-task-text');
+  const anyOther = document.getElementById('chip-その他')?.classList.contains('selected');
+  otherInput.classList.toggle('show', !!anyOther);
+}
+
+function getSelectedTasks() {
+  const selected = [];
+  TASKS.forEach(t => {
+    const chip = document.getElementById('chip-' + t);
+    if (chip?.classList.contains('selected')) {
+      if (t === 'その他') {
+        const txt = document.getElementById('other-task-text').value.trim();
+        if (txt) selected.push('その他：' + txt);
+        else selected.push('その他');
+      } else {
+        selected.push(t);
+      }
+    }
+  });
+  return selected;
+}
+
+function clearTaskChips() {
+  TASKS.forEach(t => document.getElementById('chip-' + t)?.classList.remove('selected'));
+  const otherInput = document.getElementById('other-task-text');
+  otherInput.value = '';
+  otherInput.classList.remove('show');
+}
+
+// =============================================
+//  DIARY
+// =============================================
+function setupDiaryForm() {
+  buildTaskChips();
+
+  const today = getToday();
+  document.getElementById('d-date').value = today;
+
+  const sel       = document.getElementById('d-staff');
+  const filterSel = document.getElementById('f-staff');
+
+  sel.innerHTML = state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+  filterSel.innerHTML = '<option value="">全スタッフ</option>' +
+    state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+
+  if (!currentUser.isAdmin) {
+    sel.value = currentUser.name;
+    sel.disabled = true;
+    filterSel.value = currentUser.name;
+    filterSel.disabled = true;
+  } else {
+    sel.disabled = false;
+    filterSel.disabled = false;
+  }
+
+  onStaffChange();
+  updateKmRateBadge();
+}
+
+function onDateChange() {
+  updateKmRateBadge();
+  onSpotChange(); // レート表示更新
+}
+
+function updateKmRateBadge() {
+  const d = document.getElementById('d-date').value || getToday();
+  const rate = getKmRate(d);
+  const badge = document.getElementById('km-rate-badge');
+  if (badge) {
+    badge.textContent = `¥${rate}/km`;
+    badge.style.color = rate >= 20 ? 'var(--warn)' : 'var(--text2)';
+  }
+}
+
+function onStaffChange() {
+  const name = document.getElementById('d-staff').value;
+  const spots = KM_SPOTS[name] || {};
+  const spotSel = document.getElementById('d-spot');
+
+  spotSel.innerHTML = '<option value="">— 選択してください —</option>';
+  Object.entries(spots).forEach(([label, km]) => {
+    if (km != null) {
+      spotSel.innerHTML += `<option value="${km}">${label}（${km}km）</option>`;
+    }
+  });
+  // 場所データがないスタッフは手動入力
+  const hasSpots = Object.values(spots).some(v => v != null);
+  document.getElementById('km-manual-wrap').style.display = hasSpots ? 'none' : 'block';
+  document.getElementById('km-display').style.display = 'none';
+  onSpotChange();
+}
+
+function onSpotChange() {
+  const km  = parseFloat(document.getElementById('d-spot').value) || 0;
+  const d   = document.getElementById('d-date').value || getToday();
+  const rate = getKmRate(d);
+  const display = document.getElementById('km-display');
+  const manual  = document.getElementById('km-manual-wrap');
+
+  if (km > 0) {
+    display.style.display = 'block';
+    manual.style.display  = 'none';
+    document.getElementById('km-val').textContent  = `${km} km`;
+    document.getElementById('km-rate-badge').textContent = `¥${rate}/km`;
+    document.getElementById('km-travel-val').textContent = `交通費 ¥${fmt(Math.round(km * rate))}`;
+  } else {
+    // 「選択してください」の場合、手動欄を見せるかどうかはspotの存在有無で判断済み
+    display.style.display = 'none';
+  }
+}
+
+function onKmManual() {
+  const km   = parseFloat(document.getElementById('d-km').value) || 0;
+  const d    = document.getElementById('d-date').value || getToday();
+  const rate = getKmRate(d);
+  const badge = document.getElementById('km-rate-badge');
+  if (badge && km > 0) {
+    document.getElementById('km-display').style.display = 'block';
+    document.getElementById('km-val').textContent  = `${km} km`;
+    badge.textContent = `¥${rate}/km`;
+    document.getElementById('km-travel-val').textContent = `交通費 ¥${fmt(Math.round(km * rate))}`;
+  } else {
+    document.getElementById('km-display').style.display = 'none';
+  }
+}
+
+function toggleExtraCost(cb) {
+  document.getElementById('extra-cost-wrap').style.display = cb.checked ? 'block' : 'none';
+  if (!cb.checked) {
+    document.getElementById('d-extra-amount').value = 0;
+    document.getElementById('extra-cost-display').style.display = 'none';
+  }
+}
+
+function onExtraAmountChange() {
+  const amt = parseInt(document.getElementById('d-extra-amount').value) || 0;
+  const disp = document.getElementById('extra-cost-display');
+  if (amt > 0) {
+    disp.style.display = 'block';
+    document.getElementById('extra-cost-val').textContent = `¥${amt.toLocaleString('ja-JP')}`;
+  } else {
+    disp.style.display = 'none';
+  }
+}
+
+// 直前の記録コピー
+function toggleCopyPrev(checkbox) {
+  if (!checkbox.checked) return;
+
+  const name = document.getElementById('d-staff').value;
+  // 同スタッフの最新記録を取得
+  const prev = [...state.diary].filter(r => r.staff === name).sort((a,b) => b.date.localeCompare(a.date))[0];
+  if (!prev) {
+    checkbox.checked = false;
+    document.getElementById('d-msg').textContent = '⚠ コピーできる記録がありません';
+    document.getElementById('d-msg').style.color = 'var(--warn)';
+    setTimeout(() => document.getElementById('d-msg').textContent = '', 2000);
+    return;
+  }
+
+  // 時刻をコピー
+  document.getElementById('d-in').value    = prev.inT  || '';
+  document.getElementById('d-out').value   = prev.outT || '';
+  document.getElementById('d-break').value = prev.break || 0;
+
+  // 作業場所をコピー
+  if (prev.spot) {
+    const spotSel = document.getElementById('d-spot');
+    // 対応するoption value = km数値
+    const opts = Array.from(spotSel.options);
+    const match = opts.find(o => parseFloat(o.value) === prev.km && o.value !== '');
+    if (match) {
+      spotSel.value = match.value;
+      onSpotChange();
+    }
+    // spotラベルをdataに保存していた場合はそちらで一致
+    if (prev.spot) {
+      const matchLabel = opts.find(o => o.textContent.startsWith(prev.spot));
+      if (matchLabel) { spotSel.value = matchLabel.value; onSpotChange(); }
+    }
+  } else if (prev.km) {
+    document.getElementById('d-km').value = prev.km;
+    onKmManual();
+  }
+
+  // 作業内容チップをコピー
+  clearTaskChips();
+  if (prev.content) {
+    prev.content.split('　/　').forEach(t => {
+      if (t.startsWith('その他：')) {
+        const chip = document.getElementById('chip-その他');
+        if (chip) { chip.classList.add('selected'); }
+        const otherInput = document.getElementById('other-task-text');
+        otherInput.value = t.replace('その他：', '');
+        otherInput.classList.add('show');
+      } else {
+        const chip = document.getElementById('chip-' + t);
+        if (chip) chip.classList.add('selected');
+      }
+    });
+  }
+
+  document.getElementById('d-msg').textContent = `✓ ${prev.date} の記録をコピーしました`;
+  document.getElementById('d-msg').style.color = 'var(--accent)';
+  setTimeout(() => document.getElementById('d-msg').textContent = '', 2500);
+}
+
+async function addDiary() {
+  const date  = document.getElementById('d-date').value;
+  const staff = document.getElementById('d-staff').value;
+  const inT   = document.getElementById('d-in').value;
+  const outT  = document.getElementById('d-out').value;
+  const brk   = parseInt(document.getElementById('d-break').value) || 0;
+  const tasks = getSelectedTasks();
+
+  if (!date || !staff || !inT || !outT) {
+    document.getElementById('d-msg').textContent = '⚠ 日付・スタッフ・時刻は必須です';
+    document.getElementById('d-msg').style.color = 'var(--warn)';
+    return;
+  }
+
+  // km: 作業場所selectから取得 → なければ手動入力欄
+  const spotSel = document.getElementById('d-spot');
+  const spotVal = parseFloat(spotSel.value) || 0;
+  const spotLabel = spotSel.selectedIndex > 0
+    ? spotSel.options[spotSel.selectedIndex].text.match(/^[①②③][^\（]+/)?.[0]?.trim() || ''
+    : '';
+  const manualKm = parseFloat(document.getElementById('d-km')?.value) || 0;
+  const km = spotVal > 0 ? spotVal : manualKm;
+
+  const hours   = calcHours(inT, outT, brk);
+  const content = tasks.join('　/　');
+
+  // 実費（高速・公共交通など）
+  const extraCostCheck = document.getElementById('extra-cost-check');
+  const extraAmount = extraCostCheck?.checked
+    ? (parseInt(document.getElementById('d-extra-amount').value) || 0) : 0;
+  const extraType = extraCostCheck?.checked
+    ? document.getElementById('d-extra-type').value : '';
+
+  const record = { date, staff, inT, outT, hours, km, spot: spotLabel, content, break: brk,
+    extraCost: extraAmount, extraType };
+
+  // ローカルstateに追加
+  state.diary.push(record);
+  state.diary.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  // GASサーバーに保存
+  const saveBtn = document.querySelector('[onclick="addDiary()"]');
+  if (saveBtn) saveBtn.disabled = true;
+  document.getElementById('d-msg').textContent = '💾 保存中...';
+  document.getElementById('d-msg').style.color = 'var(--text2)';
+  try {
+    await saveDiaryRecord(record);
+    document.getElementById('d-msg').textContent = '✓ クラウドに保存しました';
+    document.getElementById('d-msg').style.color = 'var(--accent)';
+  } catch(e) {
+    document.getElementById('d-msg').textContent = '⚠ 保存エラー（ローカルには記録済み）';
+    document.getElementById('d-msg').style.color = 'var(--warn)';
+  }
+  if (saveBtn) saveBtn.disabled = false;
+
+  // リセット
+  document.getElementById('d-in').value  = '';
+  document.getElementById('d-out').value = '';
+  document.getElementById('d-break').value = 0;
+  document.getElementById('d-spot').value  = '';
+  if (document.getElementById('d-km')) document.getElementById('d-km').value = 0;
+  document.getElementById('km-display').style.display = 'none';
+  document.getElementById('copy-prev-check').checked = false;
+  // 実費リセット
+  const ecCheck = document.getElementById('extra-cost-check');
+  if (ecCheck) { ecCheck.checked = false; toggleExtraCost(ecCheck); }
+  clearTaskChips();
+  renderDiaryTable();
+  setTimeout(() => document.getElementById('d-msg').textContent = '', 3000);
+}
+
+async function deleteDiary(i) {
+  if (!confirm('この日報を削除しますか？')) return;
+  const r = state.diary[i];
+  state.diary.splice(i, 1);
+  try {
+    await gasPost({ action: 'deleteDiary', staff: r.staff, date: r.date, inT: r.inT });
+  } catch(e) { console.warn('delete server error', e); }
+  renderDiaryTable();
+}
+
+function renderDiaryTable() {
+  const staffF = document.getElementById('f-staff')?.value || '';
+  const monthF = document.getElementById('f-month')?.value || '';
+  let rows = state.diary;
+
+  // Staff users can only see own records
+  if (!currentUser?.isAdmin) {
+    rows = rows.filter(r => r.staff === currentUser.name);
+  } else if (staffF) {
+    rows = rows.filter(r => r.staff === staffF);
+  }
+  if (monthF) rows = rows.filter(r => r.date.startsWith(monthF));
+
+  const tbody = document.getElementById('diary-tbody');
+  if (!tbody) return;
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">日報がありません</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r) => {
+    const realI = state.diary.indexOf(r);
+    const canDelete = currentUser?.isAdmin;
+    return `<tr>
+      <td>${r.date}</td>
+      <td>${r.staff}</td>
+      <td>${r.inT}</td>
+      <td>${r.outT}</td>
+      <td><strong style="color:var(--accent)">${r.hours}h</strong></td>
+      <td style="font-size:12px;color:var(--text2)">${r.spot || '-'}</td>
+      <td>${r.km > 0 ? r.km + 'km' : '-'}</td>
+      <td style="font-size:12px">${r.extraCost > 0 ? `<span style="color:var(--warn)">¥${fmt(r.extraCost)}<br><span style="font-size:10px;color:var(--text3)">${r.extraType||''}</span></span>` : '-'}</td>
+      <td style="max-width:220px;font-size:12px;color:var(--text2)">${r.content || '-'}</td>
+      <td class="no-print">${canDelete ? `<button class="btn btn-danger" onclick="deleteDiary(${realI})">削除</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+// =============================================
+//  SALARY (Admin only)
+// =============================================
+function populateSalaryMonth() {
+  const el = document.getElementById('s-month');
+  if (!el.value) {
+    el.value = new Date().toISOString().slice(0, 7);
+  }
+}
+
+function calcSalary() {
+  const month = document.getElementById('s-month').value;
+  if (!month) return;
+  const rows = state.diary.filter(r => r.date.startsWith(month));
+  const container = document.getElementById('salary-results');
+
+  if (rows.length === 0) {
+    container.innerHTML = '<div class="card" style="text-align:center;color:var(--text3);padding:32px">この月の日報データがありません</div>';
+    return;
+  }
+
+  const agg = {};
+  state.staff.forEach(s => { agg[s.name] = { hours: 0, travel: 0, extra: 0, km: 0, days: 0, records: [] }; });
+  rows.forEach(r => {
+    if (!agg[r.staff]) agg[r.staff] = { hours: 0, travel: 0, extra: 0, km: 0, days: 0, records: [] };
+    agg[r.staff].hours  += r.hours;
+    agg[r.staff].km     += r.km;
+    agg[r.staff].travel += Math.round(r.km * getKmRate(r.date));
+    agg[r.staff].extra  += (r.extraCost || 0);
+    agg[r.staff].days++;
+    agg[r.staff].records.push(r);
+  });
+
+  const activeStaff = Object.entries(agg).filter(([, v]) => v.days > 0);
+  const totalHours = activeStaff.reduce((s, [, v]) => s + v.hours, 0);
+  // 時給：日付ベースで日ごとに計算（月内で4月をまたぐ可能性を考慮）
+  const calcBase = (name, records) => {
+    const sd = state.staff.find(s => s.name === name) || { wage: 1220 };
+    return records.reduce((sum, r) => sum + Math.round(r.hours * getWage(sd, r.date)), 0);
+  };
+  const grandTotal = activeStaff.reduce((sum, [name, v]) => {
+    const sd = state.staff.find(s => s.name === name) || { wage: 1220 };
+    return sum + calcBase(name, v.records) + v.travel + v.extra + (sd.snsAllowance || 0);
+  }, 0);
+
+  const dispMonth = month.replace('-', '年') + '月分';
+
+  let html = `<div class="stats-grid no-print">
+    <div class="stat-card">
+      <div class="stat-label">稼働スタッフ</div>
+      <div class="stat-value">${activeStaff.length}</div>
+      <div class="stat-sub">名</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">合計労働時間</div>
+      <div class="stat-value">${totalHours.toFixed(1)}</div>
+      <div class="stat-sub">時間</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">合計支給額</div>
+      <div class="stat-value" style="font-size:18px">¥${fmt(grandTotal)}</div>
+      <div class="stat-sub">${dispMonth}</div>
+    </div>
+  </div>`;
+
+  // Per-person cards
+  activeStaff.forEach(([name, v]) => {
+    const sd = state.staff.find(s => s.name === name) || { wage: 1220 };
+    const base      = calcBase(name, v.records);
+    const travel    = v.travel;
+    const extra     = v.extra;
+    const sns       = sd.snsAllowance || 0;
+    const total     = base + travel + extra + sns;
+    // 表示用時給（月内に4月をまたぐ場合は両方表示）
+    const wagesBefore = v.records.filter(r => r.date < WAGE_UP_DATE).length;
+    const wagesAfter  = v.records.filter(r => r.date >= WAGE_UP_DATE).length;
+    const wageLabel = (wagesBefore > 0 && wagesAfter > 0)
+      ? `¥${fmt(sd.wage)}〜¥${fmt(sd.wage+50)}/h`
+      : `¥${fmt(getWage(sd, v.records[0]?.date))}/h`;
+    const uid       = 'sal-' + name.replace(/\s/g, '_');
+
+    html += `<div class="salary-person-card print-salary" id="${uid}">
+      <div class="salary-person-header">
+        <div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:2px">${dispMonth}</div>
+          <div class="salary-person-name">${name}
+            ${sns ? '<span class="badge badge-green" style="font-size:10px;margin-left:8px;vertical-align:middle">SNS発信</span>' : ''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="salary-total">¥${fmt(total)}</div>
+          <button class="btn btn-pdf no-print" onclick="printSalary('${name}')">🖨 PDF出力</button>
+        </div>
+      </div>
+      <div class="salary-breakdown">
+        <div class="salary-item"><div class="salary-item-label">出勤日数</div><div class="salary-item-val">${v.days}日</div></div>
+        <div class="salary-item"><div class="salary-item-label">実働時間</div><div class="salary-item-val">${v.hours.toFixed(2)}h</div></div>
+        <div class="salary-item"><div class="salary-item-label">時給</div><div class="salary-item-val" style="font-size:13px">${wageLabel}</div></div>
+        <div class="salary-item"><div class="salary-item-label">基本給</div><div class="salary-item-val">¥${fmt(base)}</div></div>
+        <div class="salary-item"><div class="salary-item-label">通勤費（${v.km.toFixed(0)}km）</div><div class="salary-item-val">¥${fmt(travel)}</div></div>
+        ${extra ? `<div class="salary-item" style="border:1px solid var(--warn)"><div class="salary-item-label" style="color:var(--warn)">実費（高速等）</div><div class="salary-item-val" style="color:var(--warn)">¥${fmt(extra)}</div></div>` : ''}
+        ${sns ? `<div class="salary-item" style="border:1px solid var(--accent3)"><div class="salary-item-label" style="color:var(--accent)">発信手当</div><div class="salary-item-val" style="color:var(--accent)">¥${fmt(sns)}</div></div>` : ''}
+      </div>
+      <div style="font-size:11px;color:var(--text3)">勤務明細</div>
+      <div class="table-wrap" style="margin-top:6px">
+        <table>
+          <thead><tr><th>日付</th><th>出勤</th><th>退勤</th><th>実働</th><th>km</th><th>作業内容</th></tr></thead>
+          <tbody>
+            ${v.records.map(r => `<tr>
+              <td>${r.date}</td><td>${r.inT}</td><td>${r.outT}</td>
+              <td>${r.hours}h</td><td>${r.km > 0 ? r.km + 'km' : '-'}</td>
+              <td style="font-size:11px;color:var(--text2)">${r.content || '-'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+// =============================================
+//  PDF PRINT (ブラウザ印刷・本物の明細書レイアウト)
+// =============================================
+function printSalary(name) {
+  const sd       = state.staff.find(s => s.name === name) || { no: '-', wage: 1220, snsAllowance: 0 };
+  const month    = document.getElementById('s-month').value;
+  if (!month) return;
+  const monthRows = state.diary.filter(r => r.staff === name && r.date.startsWith(month));
+
+  const hours  = monthRows.reduce((s, r) => s + r.hours, 0);
+  const km     = monthRows.reduce((s, r) => s + r.km, 0);
+  const base   = monthRows.reduce((sum, r) => sum + Math.round(r.hours * getWage(sd, r.date)), 0);
+  const travel = monthRows.reduce((s, r) => s + Math.round(r.km * getKmRate(r.date)), 0);
+  const extra  = monthRows.reduce((s, r) => s + (r.extraCost || 0), 0);
+  const sns    = sd.snsAllowance || 0;
+  const total  = base + travel + extra + sns;
+
+  // 年月をReiwa表記に変換
+  const [yearStr, monthStr] = month.split('-');
+  const reiwaYear = parseInt(yearStr) - 2018; // 令和元年=2019
+  const monthLabel = `令和　${reiwaYear}年　${parseInt(monthStr)}月分`;
+
+  // ファイル名用（令和8年2月_アルバイト給与明細_大和田様_.pdf）
+  const fileName = `令和${reiwaYear}年${parseInt(monthStr)}月_アルバイト給与明細_${name}様_`;
+
+  const fmtN = n => n ? Number(n).toLocaleString('ja-JP') : '';
+
+  // 手当行を動的に生成
+  const allowanceRows = [];
+  if (travel) allowanceRows.push(`
+    <tr>
+      <td class="row-label">通勤費（${km.toFixed(0)}km）</td>
+      <td></td><td class="num">${fmtN(travel)}</td>
+      <td></td><td></td>
+    </tr>`);
+  if (extra) {
+    // 実費の種別をまとめる
+    const extraTypes = [...new Set(monthRows.filter(r=>r.extraCost>0).map(r=>r.extraType||'実費'))].join('・');
+    allowanceRows.push(`
+    <tr style="background:#fffaf0">
+      <td class="row-label">${extraTypes}</td>
+      <td></td><td class="num" style="color:#b05800">${fmtN(extra)}</td>
+      <td></td><td></td>
+    </tr>`);
+  }
+  if (sns) allowanceRows.push(`
+    <tr class="sns-row">
+      <td class="row-label">発信手当</td>
+      <td></td><td class="num sns-num">${fmtN(sns)}</td>
+      <td></td><td></td>
+    </tr>`);
+
+  const printWin = window.open('', '_blank', 'width=860,height=680');
+  const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>${fileName}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: #fff; color: #111; font-size: 12px; }
+
+  /* ヘッダー */
+  .slip-header {
+    background: #1a2e1f;
+    color: #fff;
+    padding: 14px 20px 12px;
+    margin-bottom: 0;
+  }
+  .slip-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .slip-co { font-size: 8px; letter-spacing: 0.2em; color: #6db87a; margin-bottom: 5px; }
+  .slip-title { font-size: 17px; font-weight: 700; }
+  .slip-month { font-size: 10px; color: #a8d5b5; margin-top: 4px; }
+  .slip-info { text-align: right; font-size: 10px; line-height: 1.8; }
+  .slip-info .val { font-weight: 700; font-size: 11px; margin-left: 8px; }
+
+  /* 差引支給額 */
+  .net-bar {
+    background: #111;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    margin-bottom: 14px;
+  }
+  .net-label { font-size: 10px; color: #aaa; }
+  .net-amount { font-size: 22px; font-weight: 700; }
+
+  /* テーブル共通 */
+  .section-title {
+    font-size: 9px;
+    font-weight: 700;
+    background: #253329;
+    color: #6db87a;
+    padding: 5px 10px;
+    letter-spacing: 0.1em;
+  }
+  .slip-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+    font-size: 11px;
+  }
+  .slip-table th {
+    background: #e8f0e9;
+    color: #445;
+    font-size: 9px;
+    font-weight: 500;
+    padding: 5px 8px;
+    text-align: center;
+    border: 1px solid #cdd;
+    white-space: nowrap;
+  }
+  .slip-table td {
+    padding: 6px 8px;
+    border: 1px solid #dde;
+    vertical-align: middle;
+  }
+  .slip-table tr:nth-child(even) td { background: #f6faf6; }
+  .row-label { font-weight: 700; color: #222; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sns-row td { background: #f0faf2 !important; }
+  .sns-num { color: #2a7a3a; font-weight: 700; }
+
+  /* 支給合計バー */
+  .total-bar {
+    background: #253329;
+    color: #6db87a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+  .total-bar .amount { font-size: 14px; font-weight: 700; color: #fff; }
+
+  /* 控除 */
+  .deduct-section { margin-top: 12px; }
+  .deduct-total-bar {
+    background: #222;
+    color: #aaa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+  .deduct-total-bar .amount { color: #fff; font-size: 13px; font-weight: 700; }
+
+  /* 勤務明細 */
+  .detail-section { margin-top: 14px; }
+  .detail-section .section-title { margin-bottom: 0; }
+
+  /* フッター */
+  .slip-footer {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #999;
+    border-top: 1px solid #eee;
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="slip-header">
+  <div class="slip-header-top">
+    <div>
+      <div class="slip-co">TATEYAMA GIBIER CENTER</div>
+      <div class="slip-title">給料明細（アルバイト）</div>
+      <div class="slip-month">${monthLabel}</div>
+    </div>
+    <div class="slip-info">
+      <div>アルバイトNo.<span class="val">${sd.no || '-'}</span></div>
+      <div>所属<span class="val">館山ジビエセンター</span></div>
+      <div>氏名<span class="val">${name} 様</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="net-bar">
+  <div class="net-label">差引支給額</div>
+  <div class="net-amount">¥ ${fmtN(total)}</div>
+</div>
+
+<!-- 支給明細 -->
+<div class="section-title">■ 支給明細</div>
+<table class="slip-table">
+  <thead>
+    <tr>
+      <th style="width:28%">項目</th>
+      <th style="width:18%">時間</th>
+      <th style="width:18%">円</th>
+      <th style="width:18%">時間（残業）</th>
+      <th style="width:18%">円（残業）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="row-label">勤務時間 / 時給</td>
+      <td class="num">${hours.toFixed(2)}</td>
+      <td class="num">${fmtN(sd.wage)}</td>
+      <td></td>
+      <td></td>
+    </tr>
+    ${allowanceRows.join('')}
+  </tbody>
+</table>
+<div class="total-bar">
+  <span>支給金額</span>
+  <span class="amount">¥ ${fmtN(total)}</span>
+</div>
+
+<!-- 控除明細 -->
+<div class="deduct-section">
+  <div class="section-title">■ 控除明細</div>
+  <table class="slip-table">
+    <thead>
+      <tr>
+        <th>住民税</th><th>所得税</th><th>厚生年金</th><th>健康保険</th><th>雇用保険</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num">-</td><td class="num">-</td>
+        <td class="num">-</td><td class="num">-</td><td class="num">-</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="deduct-total-bar">
+    <span>控除金額</span>
+    <span class="amount">¥ 0</span>
+  </div>
+</div>
+
+<!-- 勤務明細 -->
+<div class="detail-section">
+  <div class="section-title">■ 勤務明細</div>
+  <table class="slip-table">
+    <thead>
+      <tr>
+        <th>日付</th><th>出勤</th><th>退勤</th><th>実働時間</th><th>作業場所</th><th>走行km</th><th>交通費</th><th>実費</th><th>作業内容</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${monthRows.map(r => `<tr>
+        <td>${r.date}</td>
+        <td class="num">${r.inT}</td>
+        <td class="num">${r.outT}</td>
+        <td class="num">${r.hours}h</td>
+        <td style="font-size:10px">${r.spot || '-'}</td>
+        <td class="num">${r.km > 0 ? r.km + 'km' : '-'}</td>
+        <td class="num">${r.km > 0 ? '¥' + Math.round(r.km * getKmRate(r.date)).toLocaleString('ja-JP') : '-'}</td>
+        <td class="num" style="color:#b05800">${r.extraCost > 0 ? ('¥' + r.extraCost.toLocaleString('ja-JP') + (r.extraType ? ' (' + r.extraType + ')' : '')) : '-'}</td>
+        <td style="font-size:10px;color:#555">${r.content || '-'}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>
+
+<div class="slip-footer">
+  <span>館山ジビエセンター　千葉県館山市</span>
+  <span>出力日：${getToday().replace(/-/g,'/')} </span>
+</div>
+
+<script>
+window.onload = () => { window.focus(); window.print(); };
+<\/script>
+</body>
+</html>`;
+
+  printWin.document.write(html);
+  printWin.document.close();
+}
+
+// =============================================
+//  SUPPLY
+// =============================================
+async function addSupply() {
+  const name  = document.getElementById('sp-name').value.trim();
+  if (!name) { document.getElementById('sp-msg').textContent = '品名を入力してください'; return; }
+  const cat   = document.getElementById('sp-cat').value;
+  const stock = parseFloat(document.getElementById('sp-stock').value) || 0;
+  const min   = parseFloat(document.getElementById('sp-min').value) || 5;
+  const unit  = document.getElementById('sp-unit').value.trim() || '個';
+  const note  = document.getElementById('sp-note').value.trim();
+
+  const existing = state.supply.findIndex(s => s.name === name);
+  if (existing >= 0) {
+    state.supply[existing] = { name, cat, stock, min, unit, note };
+  } else {
+    state.supply.push({ name, cat, stock, min, unit, note });
+  }
+  await save();
+  document.getElementById('sp-msg').textContent = '✓ 保存しました';
+  document.getElementById('sp-name').value = '';
+  renderSupply();
+  setTimeout(() => document.getElementById('sp-msg').textContent = '', 2000);
+}
+
+async function deleteSupply(i) {
+  if (!confirm('削除しますか？')) return;
+  state.supply.splice(i, 1);
+  await save(); renderSupply();
+}
+
+function openStockModal(i) {
+  document.getElementById('modal-sp-idx').value = i;
+  document.getElementById('modal-stock-val').value = state.supply[i].stock;
+  document.getElementById('stock-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('stock-modal').classList.remove('open'); }
+async function updateStock() {
+  const i   = parseInt(document.getElementById('modal-sp-idx').value);
+  const val = parseFloat(document.getElementById('modal-stock-val').value) || 0;
+  state.supply[i].stock = val;
+  await save(); closeModal(); renderSupply();
+}
+
+function renderSupply() {
+  const catF    = document.getElementById('sp-filter-cat')?.value  || '';
+  const statusF = document.getElementById('sp-filter-status')?.value || '';
+  let items = state.supply;
+  if (catF)             items = items.filter(s => s.cat === catF);
+  if (statusF === 'low') items = items.filter(s => s.stock <= s.min);
+
+  // Alert
+  const lowItems = state.supply.filter(s => s.stock <= s.min);
+  const alertDiv = document.getElementById('order-alert');
+  if (lowItems.length > 0) {
+    alertDiv.innerHTML = `<div class="card" style="border-color:var(--warn);background:#1e1a10">
+      <div style="color:var(--warn);font-weight:700;margin-bottom:8px">⚠ 発注が必要な品目（${lowItems.length}件）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${lowItems.map(s => `<span class="badge badge-warn">${s.name}（残${s.stock}${s.unit}）</span>`).join('')}
+      </div>
+    </div>`;
+  } else {
+    alertDiv.innerHTML = '';
+  }
+
+  const tbody = document.getElementById('supply-tbody');
+  if (!tbody) return;
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">データがありません</td></tr>';
+    return;
+  }
+
+  const isAdmin = currentUser?.isAdmin;
+
+  tbody.innerHTML = items.map((s) => {
+    const realI = state.supply.indexOf(s);
+    const pct = Math.min(100, Math.round(s.stock / Math.max(s.min * 2, 1) * 100));
+    let statusClass, statusLabel, fillClass;
+    if (s.stock === 0)          { statusClass = 'badge-red';  statusLabel = '欠品';  fillClass = 'danger'; }
+    else if (s.stock <= s.min)  { statusClass = 'badge-warn'; statusLabel = '要発注'; fillClass = 'warn'; }
+    else                         { statusClass = 'badge-green'; statusLabel = '在庫OK'; fillClass = ''; }
+
+    return `<tr>
+      <td><strong>${s.name}</strong></td>
+      <td><span style="font-size:11px;color:var(--text2)">${s.cat}</span></td>
+      <td>
+        <strong class="${s.stock===0?'stock-out':s.stock<=s.min?'stock-low':'stock-ok'}">${s.stock}</strong>
+        <div class="progress-bar"><div class="progress-fill ${fillClass}" style="width:${pct}%"></div></div>
+      </td>
+      <td>${s.unit}</td>
+      <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+      <td style="font-size:11px;color:var(--text2)">${s.note || '-'}</td>
+      <td><button class="btn btn-sm" onclick="openStockModal(${realI})">在庫更新</button></td>
+      <td class="no-print">${isAdmin ? `<button class="btn btn-danger" onclick="deleteSupply(${realI})">削除</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+// =============================================
+//  SETTINGS (Admin only)
+// =============================================
+async function addStaff() {
+  const no           = parseInt(document.getElementById('st-no').value) || 0;
+  const name         = document.getElementById('st-name').value.trim();
+  const wage         = parseFloat(document.getElementById('st-wage').value) || 1220;
+  const snsAllowance = parseFloat(document.getElementById('st-sns').value) || 0;
+  if (!name) return;
+  const existing = state.staff.findIndex(s => s.name === name);
+  if (existing >= 0) {
+    state.staff[existing] = { no, name, wage, snsAllowance };
+  } else {
+    state.staff.push({ no, name, wage, snsAllowance });
+  }
+  document.getElementById('st-name').value = '';
+  document.getElementById('st-no').value = '';
+  document.getElementById('st-sns').value = 0;
+  await save(); renderStaffTable();
+}
+
+async function deleteStaff(i) {
+  if (!confirm('削除しますか？')) return;
+  state.staff.splice(i, 1);
+  await save(); renderStaffTable();
+}
+
+function renderStaffTable() {
+  const tbody = document.getElementById('staff-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = state.staff.map((s, i) => `<tr>
+    <td style="color:var(--text3);font-size:12px">${s.no || '-'}</td>
+    <td><strong>${s.name}</strong></td>
+    <td>¥${fmt(s.wage)}/h</td>
+    <td>${s.snsAllowance ? `<span class="badge badge-green">¥${fmt(s.snsAllowance)}</span>` : '<span style="color:var(--text3)">-</span>'}</td>
+    <td><button class="btn btn-danger" onclick="deleteStaff(${i})">削除</button></td>
+  </tr>`).join('');
+}
+
+async function changePin() {
+  const np  = document.getElementById('new-pin').value;
+  const np2 = document.getElementById('new-pin-confirm').value;
+  const msg = document.getElementById('pin-msg');
+  if (!np || np.length < 4) { msg.style.color = 'var(--warn)'; msg.textContent = '4桁以上の数字を入力してください'; return; }
+  if (np !== np2) { msg.style.color = 'var(--warn)'; msg.textContent = '確認用PINが一致しません'; return; }
+  state.adminPin = np;
+  await save();
+  document.getElementById('new-pin').value = '';
+  document.getElementById('new-pin-confirm').value = '';
+  msg.style.color = 'var(--accent)';
+  msg.textContent = '✓ PINを変更しました';
+  setTimeout(() => msg.textContent = '', 2500);
+}
+
+// =============================================
+//  INIT
+// =============================================
+function buildLoginScreen() {
+  const ls = document.getElementById('login-screen');
+  ls.style.cssText = 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px';
+  ls.innerHTML = `
+    <div class="login-box fade-in">
+      <div class="login-logo">
+        <span class="login-logo-mark">Tateyama Gibier Center</span>
+        <span class="login-logo-title">館山ジビエセンター</span>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">業務管理システム</div>
+      </div>
+      <div class="login-section-title">スタッフとしてログイン</div>
+      <div class="staff-grid" id="staff-btn-grid"></div>
+      <div class="login-divider">管理者ログイン</div>
+      <div class="admin-login-row">
+        <input type="password" id="admin-pin" placeholder="管理者PIN" maxlength="8"
+          onkeydown="if(event.key==='Enter')adminLogin()">
+        <button class="btn btn-primary" onclick="adminLogin()">ログイン</button>
+      </div>
+      <div class="login-error" id="login-error"></div>
+    </div>`;
+  // スタッフボタンを生成
+  document.getElementById('staff-btn-grid').innerHTML =
+    state.staff.map(s => `<button class="staff-btn" onclick="staffLogin('${s.name}')">${s.name}</button>`).join('');
+}
+
+(async function init() {
+  await load();
+  buildLoginScreen();
+})();
+</script>
+</body>
+</html>
